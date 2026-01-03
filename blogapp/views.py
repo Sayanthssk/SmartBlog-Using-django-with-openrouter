@@ -247,7 +247,7 @@ import traceback
 
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
-    api_key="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"
+    api_key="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"
 )
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -370,7 +370,15 @@ class UserHome(View):
     def get(self, request):
         user_id = request.session.get('user_id')
         c = UserModel.objects.filter(LOGINID__id=user_id).first()
-        blogs = BlogModel.objects.filter(status='Accepted').order_by('-created_at')[:5]
+        
+        # Filter Logic
+        category = request.GET.get('category')
+        blogs_qs = BlogModel.objects.filter(status='Accepted')
+        
+        if category and category != 'All':
+            blogs_qs = blogs_qs.filter(category=category)
+            
+        blogs = blogs_qs.order_by('-created_at')[:5]
         blogs = annotate_blogs(blogs, user_id)
         
         # Calculate Plan Validity
@@ -389,7 +397,17 @@ class UserHome(View):
                 has_plan = True
                 break
         
-        return render(request, 'user/userhome.html', {'c': c, 'blogs': blogs, 'remaining_days': remaining_days, 'has_plan': has_plan})
+        # Fetch Reward Points
+        reward = RewardModel.objects.filter(USERID=c).first()
+        reward_points = reward.point if reward else 0
+
+        return render(request, 'user/userhome.html', {
+            'c': c, 
+            'blogs': blogs, 
+            'remaining_days': remaining_days, 
+            'has_plan': has_plan,
+            'reward_points': reward_points
+        })
 
 from django.template.loader import render_to_string
 
@@ -400,8 +418,14 @@ class LoadMoreBlogs(View):
         c = UserModel.objects.filter(LOGINID__id=user_id).first()
         
         offset = int(request.GET.get('offset', 5))
+        category = request.GET.get('category')
         limit = 5
-        blogs = BlogModel.objects.filter(status='Accepted').order_by('-created_at')[offset:offset + limit]
+        
+        blogs_qs = BlogModel.objects.filter(status='Accepted')
+        if category and category != 'All':
+            blogs_qs = blogs_qs.filter(category=category)
+            
+        blogs = blogs_qs.order_by('-created_at')[offset:offset + limit]
         
         if not blogs:
             return JsonResponse({'html': '', 'has_next': False})
@@ -760,7 +784,7 @@ import re
 
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
-    api_key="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"
+    api_key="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"
 )
 
 
@@ -784,10 +808,8 @@ class OpenRouterBlogAI(View):
                     {
                         "role": "system",
                         "content": (
-                            "You are a professional blog editor.\n"
-                            "Task: Generate a catchy title and improve the content's grammar/clarity.\n"
-                            "Return ONLY valid JSON. No markdown, no conversational text.\n"
-                            "Format: {\"title\": \"...\", \"corrected_content\": \"...\"}"
+                            "You are a helpful assistant. Generate a short, catchy blog title for the provided content.\n"
+                            "Reply PURELY with the title text. Do not use JSON. Do not add quotes or prefixes like 'Title:'."
                         )
                     },
                     {
@@ -795,36 +817,22 @@ class OpenRouterBlogAI(View):
                         "content": blog_content
                     }
                 ],
-                temperature=0.3
+                temperature=0.7
             )
 
             ai_text = response.choices[0].message.content.strip()
+            
+            # Cleanup text (remove quotes, prefixes)
+            title = ai_text.replace('Title:', '').replace('title:', '').strip().strip('"').strip("'")
 
-            # 🔐 SAFE JSON EXTRACTION
-            match = re.search(r"\{.*\}", ai_text, re.DOTALL)
-            if match:
-                json_str = match.group()
-            else:
-                json_str = ai_text
-
-            try:
-                result = json.loads(json_str)
-            except json.JSONDecodeError:
-                print("RAW AI RESPONSE:\n", ai_text)
-                return JsonResponse(
-                    {"error": "AI returned invalid JSON. Please try again."},
-                    status=500
-                )
-
-            return JsonResponse({
-                "title": result.get("title", "Untitled Blog"),
-                "corrected_text": result.get(
-                    "corrected_content", blog_content
-                )
-            })
+            return JsonResponse({"title": title, "corrected_text": ""})
 
         except Exception as e:
-            traceback.print_exc()
+            error_msg = str(e)
+            if "401" in error_msg:
+                error_msg = "Invalid API Key. Please check your OpenRouter key."
+            
+            print(f"AI Error: {error_msg}")
             return JsonResponse(
                 {"error": f"Internal server error: {str(e)}"},
                 status=500

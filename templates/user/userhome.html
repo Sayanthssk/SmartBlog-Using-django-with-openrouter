@@ -98,7 +98,7 @@
   </style>
 </head>
 
-<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
+<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900 select-none">
 
   <!-- Navbar -->
   <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
@@ -140,6 +140,35 @@
       <header class="text-center mb-16 fade-in">
         <h1 class="text-6xl font-bold gradient-text mb-6">Discover Amazing Stories</h1>
 
+        <!-- Category Filter -->
+        <div class="mb-8">
+          <form method="GET" action="/userhome" id="filterForm" class="flex justify-center">
+            <div class="relative">
+              <select name="category" onchange="document.getElementById('filterForm').submit()"
+                class="appearance-none bg-white border border-gray-200 text-gray-700 py-3 px-8 pr-12 rounded-full leading-tight focus:outline-none focus:border-[#667eea] focus:ring-2 focus:ring-[#667eea] shadow-sm hover:shadow-md transition-shadow font-medium cursor-pointer">
+                <option value="All" {% if request.GET.category == 'All' or not request.GET.category %}selected{% endif %}>
+                  All Categories</option>
+                <option value="Technology" {% if request.GET.category == 'Technology' %}selected{% endif %}>Technology
+                </option>
+                <option value="Travel" {% if request.GET.category == 'Travel' %}selected{% endif %}>Travel</option>
+                <option value="Food" {% if request.GET.category == 'Food' %}selected{% endif %}>Food</option>
+                <option value="Lifestyle" {% if request.GET.category == 'Lifestyle' %}selected{% endif %}>Lifestyle
+                </option>
+                <option value="Health" {% if request.GET.category == 'Health' %}selected{% endif %}>Health</option>
+                <option value="Education" {% if request.GET.category == 'Education' %}selected{% endif %}>Education
+                </option>
+                <option value="Personal" {% if request.GET.category == 'Personal' %}selected{% endif %}>Personal</option>
+                <option value="Other" {% if request.GET.category == 'Other' %}selected{% endif %}>Other</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
+              </div>
+            </div>
+          </form>
+        </div>
+
         {% if has_plan %}
         <div
           class="inline-block bg-gradient-to-r from-green-400 to-emerald-500 text-white px-6 py-2 rounded-full font-bold shadow-lg mb-6 transform hover:scale-105 transition-transform">
@@ -150,6 +179,11 @@
           Free Account
         </div>
         {% endif %}
+
+        <div
+          class="inline-block bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-2 rounded-full font-bold shadow-lg mb-6 transform hover:scale-105 transition-transform ml-4">
+          🏆 Reward Points: {{ reward_points }}
+        </div>
 
         <p class="text-2xl text-gray-600 max-w-3xl mx-auto">
           Explore inspiring blogs from our creative community
@@ -185,7 +219,10 @@
         loadMoreBtn.innerText = 'Loading...';
         loadMoreBtn.disabled = true;
 
-        fetch(`/api/load-more-blogs/?offset=${currentOffset}`)
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('category') || 'All';
+
+        fetch(`/api/load-more-blogs/?offset=${currentOffset}&category=${category}`)
           .then(res => res.json())
           .then(data => {
             if (data.html) {
@@ -315,6 +352,27 @@
               alert("Error: " + data.error);
             }
           });
+      }
+    });
+
+    // Screenshot & Copy Protection
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'PrintScreen') {
+        navigator.clipboard.writeText(''); // Attempt to clear clipboard
+        alert('Screenshots are disabled due to copyright policy.');
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      alert('Screenshots are disabled due to copyright policy.');
+    });
+
+    // Disable Copying via Keyboard Shortcuts (Ctrl+C)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        alert('Copying content is disabled.');
       }
     });
 

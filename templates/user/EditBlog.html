@@ -207,18 +207,18 @@
                         <select id="category" name="category" required
                             class="w-full px-6 py-4 rounded-xl border border-gray-300 bg-white/70 input-focus text-lg">
                             <option value="" disabled>Choose a category...</option>
-                            <option value="Technology" {% if blog.category=='Technology' %}selected{% endif %}>
+                            <option value="Technology" {% if blog.category == 'Technology' %}selected{% endif %}>
                                 Technology</option>
-                            <option value="Travel" {% if blog.category=='Travel' %}selected{% endif %}>Travel</option>
-                            <option value="Food" {% if blog.category=='Food' %}selected{% endif %}>Food</option>
-                            <option value="Lifestyle" {% if blog.category=='Lifestyle' %}selected{% endif %}>Lifestyle
+                            <option value="Travel" {% if blog.category == 'Travel' %}selected{% endif %}>Travel</option>
+                            <option value="Food" {% if blog.category == 'Food' %}selected{% endif %}>Food</option>
+                            <option value="Lifestyle" {% if blog.category == 'Lifestyle' %}selected{% endif %}>Lifestyle
                             </option>
-                            <option value="Health" {% if blog.category=='Health' %}selected{% endif %}>Health</option>
-                            <option value="Education" {% if blog.category=='Education' %}selected{% endif %}>Education
+                            <option value="Health" {% if blog.category == 'Health' %}selected{% endif %}>Health</option>
+                            <option value="Education" {% if blog.category == 'Education' %}selected{% endif %}>Education
                             </option>
-                            <option value="Personal" {% if blog.category=='Personal' %}selected{% endif %}>Personal
+                            <option value="Personal" {% if blog.category == 'Personal' %}selected{% endif %}>Personal
                             </option>
-                            <option value="Other" {% if blog.category=='Other' %}selected{% endif %}>Other</option>
+                            <option value="Other" {% if blog.category == 'Other' %}selected{% endif %}>Other</option>
                         </select>
                     </div>
 

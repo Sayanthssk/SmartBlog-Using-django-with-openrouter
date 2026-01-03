@@ -117,7 +117,7 @@
 <body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
 
   <!-- Navbar -->
-   <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
     <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-4">
         <svg class="w-10 h-10 float-animation" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -206,7 +206,7 @@
               <label
                 class="cursor-pointer px-10 py-5 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-medium hover:opacity-90 transition-all shadow-lg text-lg">
                 Upload Image
-                <input type="file" id="imageUpload" name="Image" accept="image/*" class="hidden" />
+                <input type="file" id="imageUpload" name="Image" accept="image/*" class="hidden" required />
               </label>
               <p class="text-sm text-gray-500 mt-4">Recommended: 1200x600px • JPG, PNG (max 5MB)</p>
             </div>
@@ -227,17 +227,25 @@
                 </svg>
               </button>
             </div>
-            <p id="voiceStatus" class="text-sm text-gray-500 mt-3 text-center"></p>
+            <div class="flex justify-between items-center mt-3">
+              <p id="voiceStatus" class="text-sm text-gray-500 flex-1"></p>
+              <div class="text-right">
+                <p id="wordCountDisplay" class="text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-lg">
+                  Words: 0/200</p>
+                <p id="wordCountWarning" class="text-red-500 text-sm font-bold mt-1 hidden">⚠️ Limit exceeded! Max 200
+                  words.<br>Please create Part 2.</p>
+              </div>
+            </div>
           </div>
 
-     <!-- Submit Buttons -->
+          <!-- Submit Buttons -->
           <div class="flex justify-center space-x-6 pt-6">
             <button type="button" id="previewBtn"
               class="px-10 py-4 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-100 transition-all text-lg">
               Preview
             </button>
-            <button type="submit"
-              class="px-12 py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-semibold hover:opacity-90 transition-all shadow-lg text-lg transform hover:scale-105">
+            <button type="submit" id="publishBtn"
+              class="px-12 py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-semibold hover:opacity-90 transition-all shadow-lg text-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
               Publish Blog
             </button>
           </div>
@@ -248,6 +256,37 @@
   </main>
 
   <script>
+    const wordLimit = 200;
+    const blogInput = document.getElementById('blog');
+    const wordCountDisplay = document.getElementById('wordCountDisplay');
+    const wordCountWarning = document.getElementById('wordCountWarning');
+    const publishBtn = document.getElementById('publishBtn');
+
+    function updateWordCount() {
+      const text = blogInput.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+
+      wordCountDisplay.textContent = `Words: ${words}/${wordLimit}`;
+
+      if (words > wordLimit) {
+        wordCountDisplay.classList.add('text-red-600', 'font-bold');
+        wordCountDisplay.classList.remove('text-gray-500');
+        wordCountWarning.classList.remove('hidden');
+        publishBtn.disabled = true;
+      } else {
+        wordCountDisplay.classList.remove('text-red-600', 'font-bold');
+        wordCountDisplay.classList.add('text-gray-500');
+        wordCountWarning.classList.add('hidden');
+        publishBtn.disabled = false;
+      }
+    }
+
+    blogInput.addEventListener('input', updateWordCount);
+
+    // Update on load if content exists
+    updateWordCount();
+
+
     // Image preview
     document.getElementById('imageUpload').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) {
@@ -300,7 +339,12 @@
 
           // Success
           document.getElementById('title').value = data.title;
-          document.getElementById('blog').value = data.corrected_text;
+          // Success
+          document.getElementById('title').value = data.title;
+          // document.getElementById('blog').value = data.corrected_text; // Disabled per request
+
+          // Update word count after AI generation
+          updateWordCount();
         })
         .catch((err) => {
           console.error(err);
@@ -333,7 +377,7 @@
         isRecording = true;
         voiceBtn.classList.add('recording');
         voiceStatus.textContent = '🎤 Listening... Speak now!';
-        voiceStatus.className = 'text-sm text-green-600 mt-3 text-center font-medium';
+        voiceStatus.className = 'text-sm text-green-600 flex-1 text-center font-medium';
       };
 
       recognition.onresult = (event) => {
@@ -352,12 +396,13 @@
         if (finalTranscript) {
           blogTextarea.value += finalTranscript + ' ';
           blogTextarea.scrollTop = blogTextarea.scrollHeight;
+          updateWordCount(); // Update count on voice input
         }
       };
 
       recognition.onerror = (event) => {
         voiceStatus.textContent = 'Error: ' + event.error;
-        voiceStatus.className = 'text-sm text-red-600 mt-3 text-center';
+        voiceStatus.className = 'text-sm text-red-600 flex-1 text-center';
         stopRecording();
       };
 
@@ -367,14 +412,14 @@
     } else {
       voiceBtn.disabled = true;
       voiceStatus.textContent = 'Voice recognition not supported in your browser';
-      voiceStatus.className = 'text-sm text-red-500 mt-3 text-center';
+      voiceStatus.className = 'text-sm text-red-500 flex-1 text-center';
     }
 
     function stopRecording() {
       isRecording = false;
       voiceBtn.classList.remove('recording');
       voiceStatus.textContent = 'Click the mic to start speaking';
-      voiceStatus.className = 'text-sm text-gray-500 mt-3 text-center';
+      voiceStatus.className = 'text-sm text-gray-500 flex-1 text-center';
     }
 
     voiceBtn.addEventListener('click', () => {
@@ -384,7 +429,7 @@
         recognition.start();
       }
     });
-  
+
 
     // Preview Functionality
     document.getElementById('previewBtn').addEventListener('click', function () {
