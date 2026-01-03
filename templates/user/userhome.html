@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Smart Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 1s ease-out forwards;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .scale-in {
+      animation: scaleIn 0.8s ease-out forwards;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hover-lift {
+      transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+    }
+
+    .glow {
+      box-shadow: 0 0 30px rgba(102, 126, 234, 0.2);
+    }
+
+    .blog-image {
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.5rem;
+    }
+
+    .like-btn.liked svg {
+      fill: #ef4444;
+      stroke: #ef4444;
+    }
+
+    .like-btn.liked span {
+      color: #ef4444;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <svg class="w-10 h-10 float-animation" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="#f0f4ff" stroke="#667eea" stroke-width="4" />
+          <path d="M60 80 L60 140 L80 140 L80 110 L110 110 L110 140 L130 140 L130 80 L110 80 L110 100 L80 100 L80 80 Z"
+            fill="#667eea" />
+        </svg>
+        <span class="text-3xl font-bold gradient-text">Smart Blog</span>
+      </div>
+
+      <div class="flex items-center space-x-8">
+        <a href="/userhome" class="text-lg font-medium text-[#667eea]">Home</a>
+        <a href="/my-blogs" class="text-lg font-medium text-gray-700 hover:text-[#667eea]">My Blogs</a>
+        <a href="/support" class="text-lg font-medium text-gray-700 hover:text-[#667eea]">Support</a>
+        <a href="/addblog"
+          class="px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-medium hover:opacity-90 transition-all">
+          Write New
+        </a>
+        <div class="flex items-center space-x-3">
+          <img src="{{c.profile.url}}" alt="User" class="w-10 h-10 rounded-full border-2 border-[#667eea]">
+          <span class="font-medium">{{c.Name}}</span>
+        </div>
+        <a href="/logout"
+          class="px-5 py-2 border-2 border-red-500 text-red-500 rounded-xl font-medium hover:bg-red-50 transition-all">
+          Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="pt-24 px-6 pb-12">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Welcome Header -->
+      <header class="text-center mb-16 fade-in">
+        <h1 class="text-6xl font-bold gradient-text mb-6">Discover Amazing Stories</h1>
+
+        {% if has_plan %}
+        <div
+          class="inline-block bg-gradient-to-r from-green-400 to-emerald-500 text-white px-6 py-2 rounded-full font-bold shadow-lg mb-6 transform hover:scale-105 transition-transform">
+          ✨ Premium Active: {{ remaining_days }} Days Left
+        </div>
+        {% else %}
+        <div class="inline-block bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-medium mb-6">
+          Free Account
+        </div>
+        {% endif %}
+
+        <p class="text-2xl text-gray-600 max-w-3xl mx-auto">
+          Explore inspiring blogs from our creative community
+        </p>
+      </header>
+
+      <!-- Blogs Grid -->
+      <div id="blog-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        {% include 'user/blog_card_partial.html' %}
+      </div>
+
+      <!-- Load More -->
+      <div class="text-center mt-16">
+        <div class="text-center mt-16">
+          <button id="loadMoreBtn"
+            class="px-10 py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl text-lg font-medium hover:opacity-90 transition-all shadow-lg">
+            Load More Blogs
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let currentOffset = 5;
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const blogGrid = document.getElementById('blog-grid');
+
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        const originalText = loadMoreBtn.innerText;
+        loadMoreBtn.innerText = 'Loading...';
+        loadMoreBtn.disabled = true;
+
+        fetch(`/api/load-more-blogs/?offset=${currentOffset}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.html) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(data.html, 'text/html');
+              // We need to strip the wrapping html/body if present, but since it returns just the partial, it should be fine.
+              // However, data.html is likely a string of divs.
+
+              // Direct insertion
+              blogGrid.insertAdjacentHTML('beforeend', data.html);
+              currentOffset += 5;
+            }
+            if (!data.has_next) {
+              loadMoreBtn.style.display = 'none';
+            }
+          })
+          .catch(err => console.error(err))
+          .finally(() => {
+            loadMoreBtn.innerText = originalText;
+            loadMoreBtn.disabled = false;
+          });
+      });
+    }
+
+    // Event Delegation for Like, Comment Toggle, and Send
+    document.addEventListener('click', (e) => {
+
+      // LIKE BUTTON
+      if (e.target.closest('.like-btn')) {
+        const btn = e.target.closest('.like-btn');
+        const blogId = btn.dataset.blogId;
+
+        fetch('/api/toggle-like/', {
+          method: 'POST',
+          body: JSON.stringify({ blog_id: blogId }),
+          headers: { 'Content-Type': 'application/json' }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              const svg = btn.querySelector('svg');
+              const countSpan = btn.querySelector('.like-count');
+
+              if (data.is_liked) {
+                btn.classList.add('liked');
+                svg.classList.add('text-red-500', 'fill-current');
+                countSpan.classList.add('text-red-500');
+              } else {
+                btn.classList.remove('liked');
+                svg.classList.remove('text-red-500', 'fill-current');
+                countSpan.classList.remove('text-red-500');
+              }
+              countSpan.textContent = `${data.like_count} Likes`;
+            } else {
+              console.error(data.error);
+            }
+          });
+      }
+
+      // COMMENT TOGGLE
+      if (e.target.closest('.comment-toggle-btn')) {
+        const btn = e.target.closest('.comment-toggle-btn');
+        const blogId = btn.dataset.blogId;
+        const section = document.getElementById(`comments-section-${blogId}`);
+        section.classList.toggle('hidden');
+      }
+
+      // SEND COMMENT
+      if (e.target.closest('.send-comment-btn')) {
+        const btn = e.target.closest('.send-comment-btn');
+        const blogId = btn.dataset.blogId;
+        const input = btn.previousElementSibling; // Assuming input is just before button
+        const commentText = input.value.trim();
+
+        if (!commentText) return;
+
+        fetch('/api/add-comment/', {
+          method: 'POST',
+          body: JSON.stringify({ blog_id: blogId, comment: commentText }),
+          headers: { 'Content-Type': 'application/json' }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              // Add new comment to list
+              const section = document.getElementById(`comments-section-${blogId}`);
+              const list = section.querySelector('.comment-list');
+              list.insertAdjacentHTML('afterbegin', data.html);
+
+              // Clear input
+              input.value = '';
+
+              // Update count
+              const card = btn.closest('.bg-white\\/90'); // Find parent card
+              const commentCountSpan = card.querySelector('.comment-count');
+              commentCountSpan.textContent = `${data.comment_count} Comments`;
+
+            } else {
+              alert('Error: ' + data.error);
+            }
+          });
+      }
+
+      // SUBMIT REPORT
+      if (e.target.closest('.submit-report-btn')) {
+        const btn = e.target.closest('.submit-report-btn');
+        const blogId = btn.dataset.blogId;
+        const subject = document.getElementById(`report-subject-${blogId}`).value;
+        const text = document.getElementById(`report-text-${blogId}`).value;
+
+        if (!subject || !text) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        fetch('/api/add-complaint/', {
+          method: 'POST',
+          body: JSON.stringify({ blog_id: blogId, subject: subject, complaint: text }),
+          headers: { 'Content-Type': 'application/json' }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              alert("Complaint submitted successfully.");
+              document.getElementById(`report-modal-${blogId}`).classList.add('hidden');
+            } else {
+              alert("Error: " + data.error);
+            }
+          });
+      }
+    });
+
+  </script>
+</body>
+
+</html>

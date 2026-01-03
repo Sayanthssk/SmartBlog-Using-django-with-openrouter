@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Smart Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .scale-in {
+      animation: scaleIn 0.6s ease-out forwards;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(102, 126, 234, 0.2);
+    }
+
+    .glow {
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+    }
+
+    .input-focus:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+      border-color: #667eea;
+    }
+
+    .preview-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #667eea;
+    }
+
+    /* Live password match feedback */
+    .match-ok {
+      border-color: #10b981 !important;
+    }
+
+    .match-error {
+      border-color: #ef4444 !important;
+    }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
+
+  <div class="min-h-screen flex items-center justify-center px-4">
+    <div class="max-w-2xl w-full">
+
+      <!-- Tiny Floating Logo -->
+      <div class="text-center mb-4 float-animation">
+        <svg class="w-16 h-16 mx-auto" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="#f0f4ff" stroke="#667eea" stroke-width="4"/>
+          <path d="M60 80 L60 140 L80 140 L80 110 L110 110 L110 140 L130 140 L130 80 L110 80 L110 100 L80 100 L80 80 Z" fill="#667eea"/>
+        </svg>
+      </div>
+
+      <!-- Super Compact Card -->
+      <div class="bg-white/90 backdrop-blur-xl rounded-2xl p-6 shadow-xl glow scale-in hover-lift">
+        <div class="text-center mb-6">
+          <h1 class="text-3xl font-bold gradient-text">Sign Up</h1>
+        </div>
+
+        <form id="registerForm" action="/register" method="POST" class="space-y-6" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- Row 1: Name + Profile Photo -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+            <div>
+              <label for="name" class="block text-xs font-medium text-gray-700 mb-1">Full Name</label>
+              <input 
+                type="text" 
+                id="name" 
+                name="Name" 
+                required 
+                minlength="3"
+                placeholder="John Doe"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus text-sm"
+              />
+            </div>
+
+            <div class="text-center">
+              <label class="block text-xs font-medium text-gray-700 mb-2">Photo</label>
+              <div class="flex flex-col items-center">
+                <img id="preview" src="https://via.placeholder.com/80/eeeeee/999999?text=Photo" alt="Preview" class="preview-img mb-2"/>
+                <label class="cursor-pointer px-4 py-1.5 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-lg text-xs font-medium hover:opacity-90">
+                  Choose
+                  <input type="file" id="profileImage" name="profile" accept="image/*" class="hidden" required/>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Email + Phone -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="email" class="block text-xs font-medium text-gray-700 mb-1">Email</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                required 
+                placeholder="you@example.com"
+                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="phone" class="block text-xs font-medium text-gray-700 mb-1">Phone</label>
+              <input 
+                type="tel" 
+                id="phone" 
+                name="Phone" 
+                required 
+                placeholder="9876543210"
+                pattern="[6-9][0-9]{9}"
+                maxlength="10"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Row 3: Address (full width) -->
+          <div>
+            <label for="address" class="block text-xs font-medium text-gray-700 mb-1">Address</label>
+            <textarea 
+              id="address" 
+              name="Address" 
+              rows="2"
+              placeholder="Your full address"
+              class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus text-sm resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Row 4: Password + Confirm Password -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="relative">
+              <label for="password" class="block text-xs font-medium text-gray-700 mb-1">Password</label>
+              <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                required 
+                minlength="8"
+                placeholder="Min 8 chars"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus pr-10 text-sm"
+              />
+              <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 mt-6 pr-3 flex items-center text-gray-500 hover:text-[#667eea]">
+                <svg id="eye-open" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eye-closed" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="relative">
+              <label for="confirm_password" class="block text-xs font-medium text-gray-700 mb-1">Confirm Password</label>
+              <input 
+                type="password" 
+                id="confirm_password" 
+                name="confirm_password" 
+                required 
+                minlength="8"
+                placeholder="Re-type password"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white/70 input-focus pr-10 text-sm"
+              />
+              <button type="button" id="toggleConfirm" class="absolute inset-y-0 right-0 mt-6 pr-3 flex items-center text-gray-500 hover:text-[#667eea]">
+                <svg id="eye-open-confirm" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eye-closed-confirm" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+
+              <!-- Live match feedback text -->
+              <div id="passwordMatch" class="mt-1 text-xs font-medium"></div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full py-3 text-base font-semibold text-white bg-gradient-to-r from-[#667eea] to-[#764ba2] rounded-lg hover:opacity-90 transition-all shadow-md"
+          >
+            Create Account
+          </button>
+        </form>
+
+        <!-- Links -->
+        <div class="text-center mt-6 space-y-2">
+          <p class="text-sm text-gray-600">
+            Already have an account? 
+            <a href="/login" class="font-medium text-[#667eea] hover:underline">Log in</a>
+          </p>
+          <a href="/" class="text-xs text-gray-500 hover:text-[#667eea]">
+            ← Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Profile preview
+    document.getElementById('profileImage').addEventListener('change', function(e) {
+      if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          document.getElementById('preview').src = ev.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      const open = document.getElementById('eye-open');
+      const closed = document.getElementById('eye-closed');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      open.classList.toggle('hidden');
+      closed.classList.toggle('hidden');
+    });
+
+    document.getElementById('toggleConfirm').addEventListener('click', () => {
+      const input = document.getElementById('confirm_password');
+      const open = document.getElementById('eye-open-confirm');
+      const closed = document.getElementById('eye-closed-confirm');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      open.classList.toggle('hidden');
+      closed.classList.toggle('hidden');
+    });
+
+    // Live password matching feedback
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    const matchText = document.getElementById('passwordMatch');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function checkPasswordMatch() {
+      if (confirmPassword.value === '') {
+        matchText.textContent = '';
+        confirmPassword.classList.remove('match-ok', 'match-error');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      if (password.value === confirmPassword.value) {
+        matchText.textContent = 'Passwords match ✓';
+        matchText.className = 'mt-1 text-xs font-medium text-green-600';
+        confirmPassword.classList.add('match-ok');
+        confirmPassword.classList.remove('match-error');
+        submitBtn.disabled = false;
+      } else {
+        matchText.textContent = 'Passwords do not match ✗';
+        matchText.className = 'mt-1 text-xs font-medium text-red-600';
+        confirmPassword.classList.add('match-error');
+        confirmPassword.classList.remove('match-ok');
+        submitBtn.disabled = true; // Disable submit until match
+      }
+    }
+
+    // Check on every input
+    password.addEventListener('input', checkPasswordMatch);
+    confirmPassword.addEventListener('input', checkPasswordMatch);
+
+    // Initial check
+    checkPasswordMatch();
+  </script>
+
+</body>
+</html>

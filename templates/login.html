@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Smart Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 1s ease-out forwards;
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .scale-in {
+      animation: scaleIn 0.8s ease-out forwards;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hover-lift {
+      transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+    }
+
+    .glow {
+      box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .input-focus:focus {
+      outline: none;
+      ring: 4px solid rgba(102, 126, 234, 0.3);
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
+
+  <div class="min-h-screen flex items-center justify-center px-6 py-12">
+    <div class="max-w-md w-full">
+
+      <!-- Floating Logo -->
+      <div class="text-center mb-10 float-animation">
+        <svg class="w-24 h-24 mx-auto" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="#f0f4ff" stroke="#667eea" stroke-width="4"/>
+          <path d="M60 80 L60 140 L80 140 L80 110 L110 110 L110 140 L130 140 L130 80 L110 80 L110 100 L80 100 L80 80 Z" fill="#667eea"/>
+          <circle cx="145" cy="85" r="8" fill="#764ba2"/>
+          <circle cx="55" cy="85" r="6" fill="#764ba2"/>
+        </svg>
+      </div>
+
+      <!-- Login Card -->
+      <div class="bg-white/80 backdrop-blur-xl rounded-3xl p-10 shadow-2xl glow scale-in hover-lift">
+        <div class="text-center mb-8">
+          <h1 class="text-4xl font-bold gradient-text mb-2">Welcome Back</h1>
+          <p class="text-lg text-gray-600">Log in to continue your creative journey</p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+          <!-- Email Field -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="username" 
+              required 
+              placeholder="you@example.com"
+              class="w-full px-5 py-4 rounded-xl border border-gray-300 bg-white/70 input-focus transition-all placeholder-gray-400 focus:border-[#667eea]"
+            />
+          </div>
+
+          <!-- Password Field -->
+          <div class="relative">
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              required 
+              placeholder="••••••••"
+              class="w-full px-5 py-4 rounded-xl border border-gray-300 bg-white/70 input-focus pr-14 transition-all placeholder-gray-400 focus:border-[#667eea]"
+            />
+            <!-- Show/Hide Password Toggle -->
+            <button 
+              type="button" 
+              id="togglePassword"
+              class="absolute inset-y-0 right-0 mt-8 pr-5 flex items-center text-gray-500 hover:text-[#667eea] transition-colors"
+            >
+              <svg id="eye-open" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-closed" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+
+       
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            class="w-full py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-90 transition-all transform hover:scale-105 shadow-lg"
+          >
+            Log In
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="my-8 flex items-center">
+          <div class="flex-1 border-t border-gray-300"></div>
+          <span class="px-4 text-sm text-gray-500">or</span>
+          <div class="flex-1 border-t border-gray-300"></div>
+        </div>
+
+        <!-- Sign Up Link -->
+        <div class="text-center">
+          <p class="text-gray-600">
+            Don't have an account? 
+            <a href="#" class="font-semibold text-[#667eea] hover:underline">Sign up here</a>
+          </p>
+        </div>
+
+      
+
+      <!-- Subtle decorative text -->
+      <div class="text-center mt-10 fade-in">
+        <p class="text-sm text-gray-500">Your peaceful corner of the internet awaits ✨</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeOpen = document.getElementById('eye-open');
+    const eyeClosed = document.getElementById('eye-closed');
+
+    togglePassword.addEventListener('click', () => {
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      }
+    });
+
+    // Simple form submission demo (replace with real backend later)
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Login successful! (This is a demo – connect to your backend for real auth)');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support & Feedback - Smart Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="h-full bg-gray-50 text-gray-900 font-sans">
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span class="text-3xl font-bold gradient-text">Smart Blog</span>
+            </div>
+            <div class="flex items-center space-x-8">
+                <a href="/userhome" class="text-lg font-medium text-gray-700 hover:text-[#667eea]">Home</a>
+                <a href="/logout"
+                    class="px-5 py-2 border-2 border-red-500 text-red-500 rounded-xl font-medium hover:bg-red-50 transition-all">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 px-6 pb-20 max-w-7xl mx-auto">
+        <h1 class="text-4xl font-bold mb-12 gradient-text text-center">Support Center</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+            <!-- My Complaints Section -->
+            <div class="space-y-6 fade-in" style="animation-delay: 0.1s;">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                    My Complaints
+                </h2>
+
+                <div class="bg-white rounded-3xl shadow-xl p-6 min-h-[400px] overflow-y-auto max-h-[600px] space-y-4">
+                    {% if complaints %}
+                    {% for c in complaints %}
+                    <div class="border border-gray-100 rounded-2xl p-5 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-semibold text-gray-700">{{ c.Subject }}</span>
+                            {% if c.Reply %}
+                            <span class="px-3 py-1 bg-green-100 text-green-700 text-xs rounded-full">Resolved</span>
+                            {% else %}
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs rounded-full">Pending</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-gray-500 text-sm mb-3">{{ c.created_at }}</p>
+                        <p class="text-gray-800 mb-3 bg-gray-50 p-3 rounded-xl">{{ c.Complaint }}</p>
+
+                        {% if c.Reply %}
+                        <div class="bg-green-50 border border-green-100 p-3 rounded-xl">
+                            <p class="text-xs text-green-600 font-bold mb-1">Admin Reply:</p>
+                            <p class="text-green-800 text-sm">{{ c.Reply }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="flex flex-col items-center justify-center h-64 text-gray-400">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p>No complaints filed yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Feedback Section -->
+            <div class="space-y-6 fade-in" style="animation-delay: 0.2s;">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z">
+                        </path>
+                    </svg>
+                    Send Feedback
+                </h2>
+
+                <div class="bg-white rounded-3xl shadow-xl p-8">
+                    <form action="/support" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Rate your experience</label>
+                            <div class="flex space-x-4">
+                                <!-- Simple Star Rating using Radios -->
+                                <div class="rating-group flex flex-row-reverse justify-end">
+                                    <input type="radio" name="rating" value="5" id="rat5" class="hidden peer/5">
+                                    <label for="rat5"
+                                        class="cursor-pointer text-gray-300 peer-checked/5:text-yellow-400 hover:text-yellow-400 text-3xl transition-colors">★</label>
+
+                                    <input type="radio" name="rating" value="4" id="rat4" class="hidden peer/4">
+                                    <label for="rat4"
+                                        class="cursor-pointer text-gray-300 peer-checked/4:text-yellow-400 peer-hover/5:text-yellow-400 hover:text-yellow-400 text-3xl transition-colors">★</label>
+
+                                    <input type="radio" name="rating" value="3" id="rat3" class="hidden peer/3">
+                                    <label for="rat3"
+                                        class="cursor-pointer text-gray-300 peer-checked/3:text-yellow-400 peer-hover/4:text-yellow-400 peer-hover/5:text-yellow-400 hover:text-yellow-400 text-3xl transition-colors">★</label>
+
+                                    <input type="radio" name="rating" value="2" id="rat2" class="hidden peer/2">
+                                    <label for="rat2"
+                                        class="cursor-pointer text-gray-300 peer-checked/2:text-yellow-400 peer-hover/3:text-yellow-400 peer-hover/4:text-yellow-400 peer-hover/5:text-yellow-400 hover:text-yellow-400 text-3xl transition-colors">★</label>
+
+                                    <input type="radio" name="rating" value="1" id="rat1" class="hidden peer/1">
+                                    <label for="rat1"
+                                        class="cursor-pointer text-gray-300 peer-checked/1:text-yellow-400 peer-hover/2:text-yellow-400 peer-hover/3:text-yellow-400 peer-hover/4:text-yellow-400 peer-hover/5:text-yellow-400 hover:text-yellow-400 text-3xl transition-colors">★</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Your Message</label>
+                            <textarea name="feedback" rows="5" placeholder="Tell us what you think..."
+                                class="w-full px-5 py-4 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:border-[#667eea] transition-all resize-none"
+                                required></textarea>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-bold text-lg hover:opacity-90 shadow-lg transition-all">
+                            Submit Feedback
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+
+</html>

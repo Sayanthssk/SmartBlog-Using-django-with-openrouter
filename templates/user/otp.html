@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP Verification - Smart Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body { box-sizing: border-box; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    .float-animation { animation: float 6s ease-in-out infinite; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 1s ease-out forwards; }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .scale-in { animation: scaleIn 0.8s ease-out forwards; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hover-lift { transition: all 0.3s ease; }
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+    }
+
+    .glow { box-shadow: 0 0 30px rgba(102, 126, 234, 0.3); }
+  </style>
+</head>
+
+<body class="h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900">
+
+<div class="min-h-screen flex items-center justify-center px-6 py-12">
+  <div class="max-w-md w-full">
+
+    <!-- Logo -->
+    <div class="text-center mb-10 float-animation">
+      <svg class="w-24 h-24 mx-auto" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="#f0f4ff" stroke="#667eea" stroke-width="4"/>
+        <path d="M60 80 L60 140 L80 140 L80 110 L110 110 L110 140 L130 140 L130 80 Z" fill="#667eea"/>
+      </svg>
+    </div>
+
+    <!-- OTP Card -->
+    <div class="bg-white/80 backdrop-blur-xl rounded-3xl p-10 shadow-2xl glow scale-in hover-lift">
+
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold gradient-text mb-3">Verify Your Account</h1>
+        <p class="text-lg text-gray-600">
+          OTP sent to <span class="font-semibold">{{ c.Username }}</span>
+        </p>
+        <p class="text-sm text-gray-500 mt-2">Enter the code to continue</p>
+      </div>
+
+      <!-- FORM -->
+      <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- SINGLE OTP INPUT -->
+        <input
+          type="text"
+          name="otp"
+          maxlength="6"
+          required
+          placeholder="Enter 6-digit OTP"
+          class="w-full text-center text-2xl tracking-widest px-5 py-4 rounded-xl border border-gray-300 bg-white/70 focus:outline-none focus:border-[#667eea]"
+        />
+
+        <button
+          type="submit"
+          class="w-full py-4 rounded-xl font-semibold text-white text-lg bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-90 transition-all"
+        >
+          Verify & Continue
+        </button>
+      </form>
+
+      <div class="text-center mt-6">
+        <a href="/" class="text-sm text-gray-500 hover:text-[#667eea] transition">
+          ← Back to Login
+        </a>
+      </div>
+
+    </div>
+
+    <div class="text-center mt-10 fade-in">
+      <p class="text-sm text-gray-500">
+        Secure your account with one-time verification ✨
+      </p>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

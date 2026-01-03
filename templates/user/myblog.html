@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Blogs - Smart Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="h-full bg-gray-50 text-gray-900 font-sans">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span class="text-3xl font-bold gradient-text">Smart Blog</span>
+            </div>
+            <div class="flex items-center space-x-8">
+                <a href="/userhome" class="text-lg font-medium text-gray-700 hover:text-[#667eea]">Home</a>
+                <a href="/my-blogs" class="text-lg font-medium text-[#667eea]">My Blogs</a>
+                <a href="/support" class="text-lg font-medium text-gray-700 hover:text-[#667eea]">Support</a>
+                <a href="/addblog"
+                    class="px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-medium hover:opacity-90 transition-all">Write
+                    New</a>
+                <a href="/logout"
+                    class="px-5 py-2 border-2 text-red-500 border-red-500 rounded-xl font-medium hover:bg-red-50 transition-all">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 px-6 pb-20 max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-12">
+            <h1 class="text-4xl font-bold gradient-text">My Stories</h1>
+            <a href="/addblog"
+                class="px-6 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-700 transition-all shadow-md">
+                + Create New Story
+            </a>
+        </div>
+
+        {% if blogs %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 fade-in">
+            {% for blog in blogs %}
+            <div
+                class="bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full group">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="{{ blog.Image.url }}" alt="{{ blog.title }}"
+                        class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div
+                        class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-[#667eea]">
+                        {{ blog.category }}
+                    </div>
+
+                    {% if blog.status == 'Pending' %}
+                    <div
+                        class="absolute top-4 left-4 bg-yellow-100 px-3 py-1 rounded-full text-xs font-bold text-yellow-700">
+                        Pending Review
+                    </div>
+                    {% elif blog.status == 'Rejected' %}
+                    <div class="absolute top-4 left-4 bg-red-100 px-3 py-1 rounded-full text-xs font-bold text-red-700">
+                        Rejected
+                    </div>
+                    {% elif blog.status == 'Accepted' %}
+                    <div
+                        class="absolute top-4 left-4 bg-green-100 px-3 py-1 rounded-full text-xs font-bold text-green-700">
+                        Published
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2 line-clamp-2">{{ blog.title }}</h3>
+                    <p class="text-gray-500 text-sm mb-4">Posted on {{ blog.created_at|date:"M d, Y" }}</p>
+                    <p class="text-gray-600 line-clamp-3 mb-6">{{ blog.content }}</p>
+
+                    <div class="mt-auto flex justify-between items-center border-t pt-4">
+                        <a href="/blog/{{blog.id}}" class="text-[#667eea] font-medium hover:underline">Read</a>
+
+                        <div class="flex space-x-3">
+                            <a href="/edit-blog/{{ blog.id }}/"
+                                class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                    </path>
+                                </svg>
+                            </a>
+                            <a href="/delete-blog/{{ blog.id }}/"
+                                onclick="return confirm('Are you sure you want to delete this blog?')"
+                                class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                    </path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-20 fade-in">
+            <svg class="w-20 h-20 mx-auto text-gray-300 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                </path>
+            </svg>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">No Stories Yet</h3>
+            <p class="text-gray-500 mb-8">You haven't published any blogs yet.</p>
+            <a href="/addblog"
+                class="px-8 py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl font-bold shadow-lg hover:opacity-90">Start
+                Writing</a>
+        </div>
+        {% endif %}
+
+    </main>
+</body>
+
+</html>
